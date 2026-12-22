@@ -150,7 +150,18 @@ pub trait NamedFactory {
     fn name(&self) -> &'static str;
 }
 
+// Windows Rust/C2 (UTC) can place linkme entries at 16-byte boundaries.
+// Keep the factory sizes a multiple of 16 so the slice stride matches.
+const _: () = {
+    // PData is only used in a function pointer signature, so it does not
+    // affect the factory layout.
+    assert!(size_of::<ReceiverFactory<()>>().is_multiple_of(16));
+    assert!(size_of::<ProcessorFactory<()>>().is_multiple_of(16));
+    assert!(size_of::<ExporterFactory<()>>().is_multiple_of(16));
+};
+
 /// A factory for creating receivers.
+#[repr(align(16))]
 pub struct ReceiverFactory<PData> {
     /// The name of the receiver.
     pub name: &'static str,
@@ -202,6 +213,7 @@ impl<PData> NamedFactory for ReceiverFactory<PData> {
 }
 
 /// A factory for creating processors.
+#[repr(align(16))]
 pub struct ProcessorFactory<PData> {
     /// The name of the processor.
     pub name: &'static str,
@@ -253,6 +265,7 @@ impl<PData> NamedFactory for ProcessorFactory<PData> {
 }
 
 /// A factory for creating exporter.
+#[repr(align(16))]
 pub struct ExporterFactory<PData> {
     /// The name of the receiver.
     pub name: &'static str,

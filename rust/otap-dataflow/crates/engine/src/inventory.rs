@@ -85,6 +85,7 @@ pub mod attrs {
 /// from other crates, which `#[non_exhaustive]` would forbid. New fields must
 /// therefore be added in lockstep with the macro's emission.
 #[derive(Debug, Clone, Copy)]
+#[repr(align(16))] // Match the linkme entry stride on Windows Rust/C2.
 pub struct ComponentMeta {
     /// Unique identifier. For factory components this is the factory's URN
     /// (its `name` field). For non-factory components it is an explicit,
@@ -107,6 +108,8 @@ pub struct ComponentMeta {
     /// constants in [`attrs`].
     pub attributes: &'static [(&'static str, &'static str)],
 }
+
+const _: () = assert!(size_of::<ComponentMeta>().is_multiple_of(16));
 
 impl ComponentMeta {
     /// Look up an attribute value by key, if present.

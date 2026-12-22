@@ -146,6 +146,7 @@ pub(crate) use private::Sealed as CapabilitySealed;
 /// [`KNOWN_CAPABILITIES`] distributed slice. The engine uses this at
 /// config validation time to map string names to `TypeId`s.
 #[doc(hidden)]
+#[repr(align(16))] // Match the linkme entry stride on Windows Rust/C2.
 pub struct KnownCapability {
     /// Human-readable name (e.g., `"bearer_token_provider"`).
     pub name: &'static str,
@@ -157,6 +158,8 @@ pub struct KnownCapability {
     /// `TypeId` of the zero-sized registration struct.
     pub type_id: fn() -> std::any::TypeId,
 }
+
+const _: () = assert!(size_of::<KnownCapability>().is_multiple_of(16));
 
 /// Link-time registry of all capabilities defined in the binary.
 ///
